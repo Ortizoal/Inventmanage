@@ -1,0 +1,79 @@
+{
+  "entities": {
+    "Product": {
+      "title": "Product",
+      "description": "A retail product registered in the store",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Unique identifier of the product" },
+        "name": { "type": "string", "description": "Name of the product" },
+        "description": { "type": "string", "description": "Detailed description of the product" },
+        "category": { "type": "string", "description": "Category of the product" },
+        "sku": { "type": "string", "description": "Stock Keeping Unit unique code" },
+        "purchasePrice": { "type": "number", "description": "Wholesale purchase cost of the item" },
+        "sellingPrice": { "type": "number", "description": "Retail price of the item" },
+        "currentStock": { "type": "number", "description": "Current quantity in stock" },
+        "minStockLevel": { "type": "number", "description": "Minimum stock level before low stock alert" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Creation timestamp" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Last update timestamp" }
+      },
+      "required": ["id", "name", "category", "sku", "purchasePrice", "sellingPrice", "currentStock", "minStockLevel"]
+    },
+    "Sale": {
+      "title": "Sale",
+      "description": "A completed transaction recording products sold",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Unique sales transaction ID" },
+        "items": {
+          "type": "array",
+          "description": "List of sold items",
+          "items": {
+            "type": "object",
+            "properties": {
+              "productId": { "type": "string" },
+              "name": { "type": "string" },
+              "quantity": { "type": "number" },
+              "purchasePrice": { "type": "number" },
+              "sellingPrice": { "type": "number" }
+            }
+          }
+        },
+        "totalAmount": { "type": "number", "description": "Total checkout price" },
+        "totalProfit": { "type": "number", "description": "Net revenue (selling price - cost) * quantity" },
+        "paymentMethod": { "type": "string", "description": "Cash, Card, or Mobile Pay" },
+        "date": { "type": "string", "format": "date-time", "description": "Transaction date and time" }
+      },
+      "required": ["id", "items", "totalAmount", "totalProfit", "paymentMethod", "date"]
+    },
+    "StockMovement": {
+      "title": "StockMovement",
+      "description": "Log of stock additions or manual adjustments",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Movement ID" },
+        "productId": { "type": "string", "description": "Target product ID" },
+        "productName": { "type": "string", "description": "Cache of product name for logging" },
+        "type": { "type": "string", "enum": ["IN", "OUT", "ADJUSTMENT"], "description": "Type of movement" },
+        "quantity": { "type": "number", "description": "Positive or negative change quantity" },
+        "reason": { "type": "string", "description": "Reason for the stock change (e.g. Restock, Damaged, Correction)" },
+        "date": { "type": "string", "format": "date-time", "description": "Log timestamp" }
+      },
+      "required": ["id", "productId", "productName", "type", "quantity", "reason", "date"]
+    }
+  },
+  "firestore": {
+    "products": {
+      "schema": { "$ref": "#/entities/Product" },
+      "description": "Store inventory products"
+    },
+    "sales": {
+      "schema": { "$ref": "#/entities/Sale" },
+      "description": "Sales receipts and records"
+    },
+    "stock_movements": {
+      "schema": { "$ref": "#/entities/StockMovement" },
+      "description": "Log of additions and manual adjustments of inventory"
+    }
+  }
+}
